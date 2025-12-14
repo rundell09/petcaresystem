@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PetCare System</title>
+    <link rel="website icon" type="png" href="logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>  (function(){
+      emailjs.init({
+        publicKey: "4cDpdjfyssu7VFpqb",
+      });
+   })();</script>
+    <style>
+        
+       /* RESET */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #f7f9f8;
+    color: #333;
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* ================= NAVBAR ================= */
+header {
+    background: linear-gradient(135deg, #2e8b57, #3cb371);
+    padding: 15px 20px;
+}
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.nav ul {
+    list-style: none;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.nav ul li a {
+    color: #fff;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.login-btn {
+    background: #fff;
+    color: #2e8b57 !important;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+/* ================= HERO ================= */
+.hero {
+    background: linear-gradient(135deg, #2e8b57, #3cb371);
+    color: #fff;
+    text-align: center;
+    padding: 100px 20px;
+}
+
+.hero h1 {
+    font-size: clamp(26px, 5vw, 42px);
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: clamp(14px, 3.5vw, 18px);
+    margin-bottom: 25px;
+}
+
+.hero button {
+    background: #fff;
+    color: #2e8b57;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ================= SECTIONS ================= */
+section {
+    padding: 70px 20px;
+}
+
+.section-title {
+    text-align: center;
+    color: #2e8b57;
+    font-size: clamp(22px, 4vw, 32px);
+    margin-bottom: 40px;
+    font-weight: 700;
+}
+
+/* ================= ABOUT ================= */
+.about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.about img {
+    width: 100%;
+    max-width: 380px;
+    margin: auto;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* ================= SERVICES ================= */
+.services {
+    background: #eaf5ee;
+}
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.service-card {
+    background: #fff;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.service-card h3 {
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+/* ================= CONTACT ================= */
+.contact-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.contact-box {
+    background: #fff;
+    width: 100%;
+    max-width: 500px;
+    padding: 35px 25px;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.contact-box h4 {
+    color: #2e8b57;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.contact-box input,
+.contact-box textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.contact-box button.primary-btn {
+    margin-top: 20px;
+    width: 100%;
+    background: #2e8b57;
+    color: #fff;
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ================= FOOTER ================= */
+footer {
+    background: #2e8b57;
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+    font-size: 14px;
+}
+
+/* ================= MOBILE FIXES ================= */
+@media (max-width: 900px) {
+    .about {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    header {
+        padding: 15px;
+    }
+
+    .nav ul {
+        gap: 10px;
+    }
+
+    .hero {
+        padding: 80px 15px;
+    }
+
+    section {
+        padding: 60px 15px;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav">
+        <div class="logo">🐾 PetCare System</div>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li>
+                <button class="login-btn" onclick="goToLogin()">Login</button>
+            </li>
+        </ul>
+    </div>
+</header>
+
+<section class="hero" id="home">
+    <h1>Welcome to PetCare System</h1>
+    <p>Your trusted partner in pet health and management.</p>
+   <button onclick="goToLogin()">Get Started</button>
+</section>
+
+<section id="about">
+    <h2 class="section-title">About Us</h2>
+    <div class="about">
+        <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b" alt="Pet Care">
+        <p>
+            The PetCare System is a modern digital solution designed to streamline veterinary
+            clinic operations and enhance client satisfaction. It provides an all‑in‑one
+            platform for managing appointments, medical records, and client communications.
+            By integrating technology into daily workflows, clinics save time, reduce
+            administrative workload, and deliver more personalized pet care services.
+        </p>
+    </div>
+</section>
+
+<section class="services" id="services">
+    <h2 class="section-title">Our Services</h2>
+    <div class="service-grid">
+        <div class="service-card">
+            <h3>Pet Health Tracking</h3>
+            <p>Keep your pet’s medical history organized and up‑to‑date.</p>
+        </div>
+        <div class="service-card">
+            <h3>Vet Appointments</h3>
+            <p>Schedule and track your upcoming vet visits easily.</p>
+        </div>
+        <div class="service-card">
+            <h3>Care Reminders</h3>
+            <p>Never forget vaccinations or grooming appointments again.</p>
+        </div>
+    </div>
+</section>
+
+ <section id="contact">
+    <h2 class="section-title">Contact Us</h2>
+    <h1 class="section-title">jersoncaguioa02@gmail.com</h1>
+       <h1 class="section-title">09353425492</h1>
+   
+</section>
+
+<script>
+ function sendEmail(event) {
+      event.preventDefault();
+
+      const templateParams = {
+          name: document.querySelector("#name").value,
+          email: document.querySelector("#email").value,
+          message: document.querySelector("#message").value,
+      };
+
+      emailjs
+        .send("service_jkrdqyy", "template_wfcnn6a", templateParams)
+        .then((response) => {
+            alert("Email sent successfully!");
+            // Clear the form
+            document.querySelector("form").reset();
+        })
+        .catch((error) => {
+            console.error("EmailJS error:", error);
+            alert("Failed to send email. Please try again.");
+        });
+  }
+  
+    function goToLogin() {
+        window.location.href = "loading.html";
+    }
+
+</script>
+
+
+<footer>
+    © 2025 PetCare System. All rights reserved.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard - PetCare</title>
+<link rel="website icon" type="png" href="logo.png">
+<style>
+   /* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Poppins, sans-serif;
+}
+
+body {
+    background: #f4f6f8;
+}
+
+/* LAYOUT */
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    background: #2f8f5b;
+    color: #fff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-weight: 600;
+}
+
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background 0.3s;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #fff;
+    color: #2f8f5b;
+    font-weight: 600;
+}
+
+.logout {
+    margin-top: auto;
+}
+
+.logout button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #fff;
+    color: #2f8f5b;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* MAIN */
+.main-content {
+    flex: 1;
+    padding: 30px 20px;
+}
+
+.main-content h1 {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* CARD */
+.card {
+    display: none;
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    overflow-x: auto; /* IMPORTANT FOR TABLES */
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px; /* allows scroll on phones */
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #ccc;
+    text-align: left;
+    white-space: nowrap;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+/* BUTTONS */
+button.action-btn {
+    margin-right: 5px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button.update-btn {
+    background: #2f8f5b;
+    color: #fff;
+}
+
+button.delete-btn {
+    background: #e74c3c;
+    color: #fff;
+}
+
+/* ========================= */
+/* 📱 MOBILE & TABLET */
+/* ========================= */
+@media (max-width: 900px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        text-align: center;
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .sidebar nav a {
+        flex: 1 1 45%;
+        justify-content: center;
+        margin-bottom: 0;
+    }
+
+    .logout {
+        margin-top: 20px;
+    }
+}
+
+/* 📱 SMALL PHONES */
+@media (max-width: 480px) {
+    .sidebar nav a {
+        flex: 1 1 100%;
+    }
+
+    .main-content {
+        padding: 20px 10px;
+    }
+
+    th, td {
+        padding: 8px;
+        font-size: 14px;
+    }
+
+    button.action-btn {
+        margin-bottom: 5px;
+        width: 100%;
+    }
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>🐾 PetCare Admin</h2>
+        <nav>
+            <a href="#" data-section="users" class="active">👥 Users</a>
+            <a href="#" data-section="pets">🐶 Pets</a>
+            <a href="#" data-section="appointments">📅 Appointments</a>
+            <a href="#" data-section="records">📋 Medical Records</a>
+        </nav>
+        <div class="logout">
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h1>Welcome, Admin 👋</h1>
+
+        <section class="card" id="users">
+            <h3>All Users</h3>
+            <table id="usersTable"></table>
+        </section>
+
+        <section class="card" id="pets">
+            <h3>All Pets</h3>
+            <table id="petsTable"></table>
+        </section>
+
+        <section class="card" id="appointments">
+            <h3>All Appointments</h3>
+            <table id="appointmentsTable"></table>
+        </section>
+
+        <section class="card" id="records">
+            <h3>All Medical Records</h3>
+            <table id="recordsTable"></table>
+        </section>
+    </main>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {
+    getFirestore,
+    collection,
+    getDocs,
+    doc,
+    updateDoc,
+    deleteDoc
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+// Firebase Config
+const firebaseConfig = {
+    apiKey: "AIzaSyChO_Ngf3HslPuKegPQ5OU4BJJ4qqpdjP8",
+    authDomain: "jetlag-3d150.firebaseapp.com",
+    projectId: "jetlag-3d150",
+    storageBucket: "jetlag-3d150.appspot.com",
+    messagingSenderId: "257766693808",
+    appId: "1:257766693808:web:13f82447164461a9f09475"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth();
+const db = getFirestore();
+
+/* ---------- Admin Auth ---------- */
+onAuthStateChanged(auth, user => {
+    if(!user || user.email !== "admin@yourdomain.com"){
+        window.location.href = "admin-login.html";
+    } else {
+        loadAllData();
+    }
+});
+
+document.getElementById("logoutBtn").onclick = async () => {
+    await signOut(auth);
+    window.location.href = "admin-login.html";
+};
+
+/* ---------- Show Section ---------- */
+function showSection(id){
+    document.querySelectorAll(".card").forEach(c=>c.style.display="none");
+    document.getElementById(id).style.display="block";
+    document.querySelectorAll(".sidebar nav a").forEach(a=>a.classList.toggle("active",a.dataset.section===id));
+}
+
+document.querySelectorAll(".sidebar nav a").forEach(link=>{
+    link.onclick=e=>{
+        e.preventDefault();
+        showSection(link.dataset.section);
+    }
+});
+
+showSection("users");
+
+/* ---------- Load All Data ---------- */
+async function loadAllData(){
+    await loadUsers();
+    await loadPets();
+    await loadAppointments();
+    await loadRecords();
+}
+
+/* ---------- Users ---------- */
+async function loadUsers(){
+    const table = document.getElementById("usersTable");
+    table.innerHTML=`<tr><th>Name</th><th>Email</th></tr>`;
+    const snap = await getDocs(collection(db,"users"));
+    snap.forEach(d=>{
+        const data=d.data();
+        table.innerHTML+=`<tr><td>${data.displayName||""}</td><td>${data.email||""}</td></tr>`;
+    });
+}
+
+/* ---------- Pets ---------- */
+async function loadPets(){
+    const table = document.getElementById("petsTable");
+    table.innerHTML=`<tr><th>Name</th><th>Breed</th><th>User UID</th><th>Actions</th></tr>`;
+    const snap = await getDocs(collection(db,"pets"));
+    snap.forEach(d=>{
+        const data=d.data();
+        const id=d.id;
+        table.innerHTML+=`
+            <tr id="row-${id}">
+                <td><input type="text" value="${data.name}" id="petName-${id}"></td>
+                <td><input type="text" value="${data.breed}" id="petBreed-${id}"></td>
+                <td>${data.uid}</td>
+                <td>
+                    <button class="action-btn update-btn" onclick="updatePet('${id}')">Update</button>
+                    <button class="action-btn delete-btn" onclick="deletePet('${id}')">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+window.updatePet = async (id)=>{
+    const ref=doc(db,"pets",id);
+    await updateDoc(ref,{
+        name:document.getElementById(`petName-${id}`).value,
+        breed:document.getElementById(`petBreed-${id}`).value
+    });
+    alert("Pet updated!");
+}
+window.deletePet = async (id)=>{
+    if(!confirm("Delete this pet?")) return;
+    await deleteDoc(doc(db,"pets",id));
+    document.getElementById(`row-${id}`).remove();
+}
+
+/* ---------- Appointments ---------- */
+async function loadAppointments(){
+    const table=document.getElementById("appointmentsTable");
+    table.innerHTML=`<tr><th>Date</th><th>Vet</th><th>User UID</th><th>Actions</th></tr>`;
+    const snap=await getDocs(collection(db,"appointments"));
+    snap.forEach(d=>{
+        const data=d.data();
+        const id=d.id;
+        table.innerHTML+=`
+            <tr id="row-${id}">
+                <td><input type="date" value="${data.date}" id="date-${id}"></td>
+                <td><input type="text" value="${data.vet}" id="vet-${id}"></td>
+                <td>${data.uid}</td>
+                <td>
+                    <button class="action-btn update-btn" onclick="updateAppointment('${id}')">Update</button>
+                    <button class="action-btn delete-btn" onclick="deleteAppointment('${id}')">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+window.updateAppointment=async(id)=>{
+    const ref=doc(db,"appointments",id);
+    await updateDoc(ref,{
+        date:document.getElementById(`date-${id}`).value,
+        vet:document.getElementById(`vet-${id}`).value
+    });
+    alert("Appointment updated!");
+}
+
+window.deleteAppointment=async(id)=>{
+    if(!confirm("Delete this appointment?")) return;
+    await deleteDoc(doc(db,"appointments",id));
+    document.getElementById(`row-${id}`).remove();
+}
+
+/* ---------- Medical Records ---------- */
+async function loadRecords(){
+    const table=document.getElementById("recordsTable");
+    table.innerHTML=`<tr><th>Pet Name</th><th>Diagnosis</th><th>User UID</th><th>Actions</th></tr>`;
+    const snap=await getDocs(collection(db,"medicalRecords"));
+    snap.forEach(d=>{
+        const data=d.data();
+        const id=d.id;
+        table.innerHTML+=`
+            <tr id="row-${id}">
+                <td><input type="text" value="${data.petName}" id="petName-${id}"></td>
+                <td><input type="text" value="${data.diagnosis}" id="diagnosis-${id}"></td>
+                <td>${data.uid}</td>
+                <td>
+                    <button class="action-btn update-btn" onclick="updateRecord('${id}')">Update</button>
+                    <button class="action-btn delete-btn" onclick="deleteRecord('${id}')">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+window.updateRecord=async(id)=>{
+    const ref=doc(db,"medicalRecords",id);
+    await updateDoc(ref,{
+        petName:document.getElementById(`petName-${id}`).value,
+        diagnosis:document.getElementById(`diagnosis-${id}`).value
+    });
+    alert("Record updated!");
+}
+
+window.deleteRecord=async(id)=>{
+    if(!confirm("Delete this record?")) return;
+    await deleteDoc(doc(db,"medicalRecords",id));
+    document.getElementById(`row-${id}`).remove();
+}
+</script>
+
+</body>
+</html>

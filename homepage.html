@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Integrated Pet Care Dashboard</title>
+    <link rel="website icon" type="png" href="logo.png">
+    <script type="text/javascript">
+ 
+</script>
+
+    <style>
+        /* RESET */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f6f8;
+}
+
+/* LAYOUT */
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 230px;
+    background: #2f8f5b;
+    color: #fff;
+    padding: 20px;
+    flex-shrink: 0;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.sidebar nav a {
+    display: block;
+    padding: 12px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+.sidebar nav a.active,
+.sidebar nav a:hover {
+    background: #fff;
+    color: #2f8f5b;
+    font-weight: bold;
+}
+
+.logout {
+    margin-top: 30px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* MAIN CONTENT */
+.main-content {
+    flex: 1;
+    padding: 30px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.main-content h2 {
+    text-align: center;
+}
+
+/* CARD */
+.card {
+    display: none;
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 500px;
+    margin-top: 20px;
+}
+
+/* FORM */
+input,
+textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button.primary-btn {
+    padding: 12px;
+    background: #2f8f5b;
+    color: #fff;
+    border: none;
+    width: 100%;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+/* ========================= */
+/* 📱 MOBILE RESPONSIVE */
+/* ========================= */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        text-align: center;
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .sidebar nav a {
+        flex: 1 1 45%;
+        margin-bottom: 0;
+        text-align: center;
+    }
+
+    .logout {
+        margin-top: 20px;
+    }
+}
+
+/* 📱 EXTRA SMALL PHONES */
+@media (max-width: 480px) {
+    .sidebar nav a {
+        flex: 1 1 100%;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2>🐾 PetCare</h2>
+        <nav>
+            <a href="#" data-section="dashboard">📊 Dashboard</a>
+            <a href="#" data-section="pets">🐶 My Pets</a>
+            <a href="#" data-section="appointments">📅 Appointments</a>
+            <a href="#" data-section="records">📋 Medical Records</a>
+            <a href="#" data-section="profile">👤 My Profile</a>
+        </nav>
+        <button class="logout">Logout</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <h2>Welcome, <span id="welcomeName">User</span> 👋</h2>
+
+        <section class="card" id="dashboard">
+            <h3>Dashboard</h3>
+            <p>Welcome to your Pet Care Dashboard.</p>
+        </section>
+
+       <section class="card" id="profile">
+    <h3>👤 My Profile</h3>
+    <p><b>Name:</b> <span id="profileName">N/A</span></p>
+    <p><b>Email:</b> <span id="profileEmail">N/A</span></p>
+</section>
+
+
+        <section class="card" id="pets">
+            <h3>🐶 My Pets</h3>
+            <input id="petName" placeholder="Pet Owner Name">
+            <input id="petBreed" placeholder="Breed">
+            <button class="primary-btn" onclick="savePet()">Save Pet</button>
+        </section>
+
+        <section class="card" id="appointments">
+            <h3>📅 Appointments</h3>
+            <input id="appointmentDate" type="date">
+            <input id="appointmentVet" placeholder="Veterinarian">
+            <button class="primary-btn" onclick="saveAppointment()">Book Appointment</button>
+        </section>
+
+        <section class="card" id="records">
+            <h3>📋 Medical Records</h3>
+            <input id="recordPetName" placeholder="Pet name">
+            <textarea id="recordDiagnosis" placeholder="Diagnosis"></textarea>
+            <button class="primary-btn" onclick="saveRecord()">Save Record</button>
+        </section>
+    </main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyChO_Ngf3HslPuKegPQ5OU4BJJ4qqpdjP8",
+    authDomain: "jetlag-3d150.firebaseapp.com",
+    projectId: "jetlag-3d150",
+    storageBucket: "jetlag-3d150.appspot.com",
+    messagingSenderId: "257766693808",
+    appId: "1:257766693808:web:13f82447164461a9f09475"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth();
+const db = getFirestore();
+
+/* ---------- AUTH ---------- */
+// Firebase auth check
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    // ✅ ALWAYS available from Firebase Auth
+    document.getElementById("welcomeName").innerText =
+        user.displayName || user.email;
+
+    document.getElementById("profileName").innerText =
+        user.displayName || "Not set";
+
+    document.getElementById("profileEmail").innerText =
+        user.email || "Not available";
+
+    // ✅ OPTIONAL: Load extra data from Firestore if exists
+    try {
+        const userRef = doc(db, "users", user.uid);
+        const snap = await getDoc(userRef);
+
+        if (snap.exists()) {
+            const data = snap.data();
+            document.getElementById("profileName").innerText =
+                data.displayName || user.displayName || "Not set";
+        }
+    } catch (error) {
+        console.log("No Firestore profile found (this is OK)");
+    }
+});
+
+/* ---------- SAVE FUNCTIONS ---------- */
+window.savePet = async () => {
+    const user = auth.currentUser;
+    await addDoc(collection(db, "pets"), {
+        name: petName.value,
+        breed: petBreed.value,
+        uid: user.uid,
+        createdAt: serverTimestamp()
+    });
+    alert("Pet saved");
+};
+
+window.saveAppointment = async () => {
+    const user = auth.currentUser;
+    await addDoc(collection(db, "appointments"), {
+        date: appointmentDate.value,
+        vet: appointmentVet.value,
+        uid: user.uid,
+        createdAt: serverTimestamp()
+    });
+    alert("Appointment booked");
+};
+
+window.saveRecord = async () => {
+    const user = auth.currentUser;
+    await addDoc(collection(db, "medicalRecords"), {
+        petName: recordPetName.value,
+        diagnosis: recordDiagnosis.value,
+        uid: user.uid,
+        createdAt: serverTimestamp()
+    });
+    alert("Medical record saved");
+};
+
+/* ---------- UI ---------- */
+function showSection(id) {
+    document.querySelectorAll(".card").forEach(c => c.style.display = "none");
+    document.getElementById(id).style.display = "block";
+    document.querySelectorAll(".sidebar nav a").forEach(a =>
+        a.classList.toggle("active", a.dataset.section === id)
+    );
+}
+
+document.querySelectorAll(".sidebar nav a").forEach(link => {
+    link.onclick = e => {
+        e.preventDefault();
+        showSection(link.dataset.section);
+    };
+});
+
+document.querySelector(".logout").onclick = async () => {
+    await signOut(auth);
+    window.location.href = "login.html";
+};
+
+showSection("dashboard");
+</script>
+
+</body>
+</html>
